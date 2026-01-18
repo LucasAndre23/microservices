@@ -41,50 +41,54 @@ func NewAdapter(dataSourceUrl string) (*Adapter, error) {
 	return &Adapter{db: db}, nil
 }
 
-func (a Adapter) Get(id string) (domain.Order, error) {
-	var orderEntity Order
-	res := a.db.Preload("OrderItems").First(&orderEntity, id)
+func (a *Adapter) Get(id string) (domain.Order, error) {
+	var entity Order
+	res := a.db.Preload("OrderItems").First(&entity, id)
+	if res.Error != nil {
+		return domain.Order{}, res.Error
+	}
 
-	var orderItems []domain.OrderItem
-	for _, item := range orderEntity.OrderItems {
-		orderItems = append(orderItems, domain.OrderItem{
-			ProductCode: item.ProductCode,
-			UnitPrice:   item.UnitPrice,
-			Quantity:    item.Quantity,
+	var items []domain.OrderItem
+	for _, it := range entity.OrderItems {
+		items = append(items, domain.OrderItem{
+			ProductCode: it.ProductCode,
+			UnitPrice:   it.UnitPrice,
+			Quantity:    it.Quantity,
 		})
 	}
 
-	order := domain.Order{
-		ID:         int64(orderEntity.ID),
-		CustomerID: orderEntity.CustomerID,
-		Status:     orderEntity.Status,
-		OrderItems: orderItems,
-		CreatedAt:  orderEntity.CreatedAt.Unix(),
-	}
-
-	return order, res.Error
+	return domain.Order{
+		ID:         int64(entity.ID),
+		CustomerID: entity.CustomerID,
+		Status:     entity.Status,
+		OrderItems: items,
+		CreatedAt:  entity.CreatedAt.Unix(),
+	}, nil
 }
 
-func (a Adapter) Save(order *domain.Order) error {
-	var orderItems []OrderItem
-	for _, item := range order.OrderItems {
-		orderItems = append(orderItems, OrderItem{
-			ProductCode: item.ProductCode,
-			UnitPrice:   item.UnitPrice,
-			Quantity:    item.Quantity,
+func (a *Adapter) Save(order *domain.Order) error {
+	var items []OrderItem
+	for _, it := range order.OrderItems {
+		items = append(items, OrderItem{
+			ProductCode: it.ProductCode,
+			UnitPrice:   it.UnitPrice,
+			Quantity:    it.Quantity,
 		})
 	}
 
-	orderModel := Order{
+	entity := Order{
 		CustomerID: order.CustomerID,
 		Status:     order.Status,
-		OrderItems: orderItems,
+		OrderItems: items,
 	}
 
-	res := a.db.Create(&orderModel)
+	res := a.db.Create(&entity)
 	if res.Error == nil {
-		order.ID = int64(orderModel.ID)
+		order.ID = int64(entity.ID)
 	}
 
 	return res.Error
+}
+func (a *Adapter) UpdateStatus(orderID int64, status string) error {
+	return a.db.Model(&Order{}).Where("id = ?", orderID).Update("status", status).Error
 }

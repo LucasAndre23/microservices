@@ -5,5 +5,5 @@ import (
 )
 
 type PaymentPort interface {
-	Charge(order domain.Order) error
+	Charge(order *domain.Order) error
 }

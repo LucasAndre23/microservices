@@ -26,4 +26,4 @@ require (
 // e alcançar 'microservices-proto' na raiz.
 replace github.com/lucasandre23/microservices-proto/golang/order => ../../../microservices-proto/golang/order
 
-replace github.com/lucasandre23/microservices-proto/golang/payment => ../../../microservices-proto/golang/payment
+replace github.com/lucasandre23/microservices-proto/golang/payment => ../../microservices-proto/golang/payment
