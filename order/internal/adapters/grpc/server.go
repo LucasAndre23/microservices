@@ -54,7 +54,7 @@ func (a Adapter) Create(ctx context.Context, request *orderpb.CreateOrderRequest
 func (a Adapter) Run() {
 	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", a.port))
 	if err != nil {
-		log.Fatalf("failed to listen on port %d: %v", a.port, err)
+		log.Fatalf("falha ao escutar na porta %d: %v", a.port, err)
 	}
 
 	grpcServer := grpc.NewServer()
@@ -65,6 +65,6 @@ func (a Adapter) Run() {
 	}
 
 	if err := grpcServer.Serve(listener); err != nil {
-		log.Fatalf("failed to serve gRPC: %v", err)
+		log.Fatalf("falha ao servir gRPC: %v", err)
 	}
 }

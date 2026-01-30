@@ -18,12 +18,15 @@ func GetPaymentServiceUrl() string {
 	return getEnvironmentValue("PAYMENT_SERVICE_URL")
 }
 
+func GetShippingServiceUrl() string {
+	return getEnvironmentValue("SHIPPING_SERVICE_URL")
+}
 func GetApplicationPort() int {
 	portStr := getEnvironmentValue("APPLICATION_PORT")
 	port, err := strconv.Atoi(portStr)
 
 	if err != nil {
-		log.Fatalf("port: %s is invalid", portStr)
+		log.Fatalf("porta: %s é inválida", portStr)
 	}
 
 	return port
@@ -32,7 +35,7 @@ func GetApplicationPort() int {
 func getEnvironmentValue(key string) string {
 	value := os.Getenv(key)
 	if value == "" {
-		log.Fatalf("%s environment variable is missing", key)
+		log.Fatalf("variável de ambiente %s ausente", key)
 	}
 	return value
 }

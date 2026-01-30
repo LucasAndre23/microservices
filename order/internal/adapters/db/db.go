@@ -23,6 +23,15 @@ type OrderItem struct {
 	OrderID     uint
 }
 
+// Item represents a product in stock
+type Item struct {
+	gorm.Model
+	ProductCode string `gorm:"uniqueIndex"`
+	Name        string
+	UnitPrice   float32
+	Stock       int32
+}
+
 type Adapter struct {
 	db *gorm.DB
 }
@@ -33,12 +42,51 @@ func NewAdapter(dataSourceUrl string) (*Adapter, error) {
 		return nil, fmt.Errorf("db connection error: %v", openErr)
 	}
 
-	err := db.AutoMigrate(&Order{}, &OrderItem{})
+	err := db.AutoMigrate(&Order{}, &OrderItem{}, &Item{})
 	if err != nil {
 		return nil, fmt.Errorf("db migration error: %v", err)
 	}
 
+	// Seed some sample items if table is empty
+	var count int64
+	db.Model(&Item{}).Count(&count)
+	if count == 0 {
+		seed := []Item{
+			{ProductCode: "p1", Name: "Product 1", UnitPrice: 10.0, Stock: 100},
+			{ProductCode: "p2", Name: "Product 2", UnitPrice: 20.0, Stock: 50},
+			{ProductCode: "p3", Name: "Product 3", UnitPrice: 5.0, Stock: 200},
+		}
+		db.Create(&seed)
+	}
+
 	return &Adapter{db: db}, nil
+}
+
+// ItemsExist checks which product codes from the input are missing in the Items table
+func (a *Adapter) ItemsExist(productCodes []string) ([]string, error) {
+	if len(productCodes) == 0 {
+		return nil, nil
+	}
+
+	var items []Item
+	res := a.db.Where("product_code IN ?", productCodes).Find(&items)
+	if res.Error != nil {
+		return nil, res.Error
+	}
+
+	found := make(map[string]struct{})
+	for _, it := range items {
+		found[it.ProductCode] = struct{}{}
+	}
+
+	var missing []string
+	for _, code := range productCodes {
+		if _, ok := found[code]; !ok {
+			missing = append(missing, code)
+		}
+	}
+
+	return missing, nil
 }
 
 func (a *Adapter) Get(id string) (domain.Order, error) {

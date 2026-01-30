@@ -1,8 +1,6 @@
 module github.com/lucasandre23/microservices/payment
 
-go 1.24.0
-
-toolchain go1.24.11
+go 1.25
 
 require (
 	github.com/lucasandre23/microservices-proto/golang/payment v0.0.0-00010101000000-000000000000

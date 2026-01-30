@@ -3,8 +3,10 @@ module github.com/lucasandre23/microservices/order
 go 1.25.1
 
 require (
+	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0
 	github.com/lucasandre23/microservices-proto/golang/order v0.0.0
 	github.com/lucasandre23/microservices-proto/golang/payment v0.0.0
+	github.com/lucasandre23/microservices-proto/golang/shipping v0.0.0-00010101000000-000000000000
 	google.golang.org/grpc v1.77.0
 	gorm.io/driver/mysql v1.6.0
 	gorm.io/gorm v1.31.1
@@ -22,8 +24,9 @@ require (
 	google.golang.org/protobuf v1.36.10 // indirect
 )
 
-// O replace deve subir 3 níveis para sair de 'order', passar por 'microservices' 
-// e alcançar 'microservices-proto' na raiz.
-replace github.com/lucasandre23/microservices-proto/golang/order => ../../../microservices-proto/golang/order
+// Replaces locais para desenvolvimento
+replace github.com/lucasandre23/microservices-proto/golang/order => ../../microservices-proto/golang/order
 
 replace github.com/lucasandre23/microservices-proto/golang/payment => ../../microservices-proto/golang/payment
+
+replace github.com/lucasandre23/microservices-proto/golang/shipping => ../../microservices-proto/golang/shipping
